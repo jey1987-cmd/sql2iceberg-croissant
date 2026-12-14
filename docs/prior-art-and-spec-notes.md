@@ -5,7 +5,7 @@ Written 2026-12-13. Facts below come from the sources cited or from the library 
 ## Croissant spec
 - Current spec found: **1.1**, published 2026-01-29, canonical URI `http://mlcommons.org/croissant/1.1`. Source: <https://docs.mlcommons.org/croissant/docs/croissant-spec-1.1.html>, announcement <https://mlcommons.org/2026/02/croissant-1-1-standard/>. Only one search was run; a newer version was not ruled out.
 - Spec is licensed CC BY-ND 4.0 (do not copy its text into this repo; link to it).
-- **UNVERIFIED** (read the spec text in Phase 1): required dataset properties, exact FileObject / FileSet / RecordSet / Field / key / foreignKey syntax, `sha256` and `license` properties.
+- Verified on 2026-12-14 by reading the spec text: see the addendum below.
 - **UNVERIFIED but expected**: Croissant describes files and record sets (rows and typed fields). It has no concept of table-format metadata (Iceberg schemas, partition specs, snapshots). Phase 1 must confirm and record the result in `croissant-gaps.md`.
 
 ## mlcroissant
@@ -63,4 +63,5 @@ Command: `python -m croissant_baker -i <retail> -o retail.json ... --detect-refe
 | License/creator/url/date | via CLI flags only | fixed defaults |
 
 Stop rule check: Baker covers none of keys, `format_version`, the cases table; checksums only as computed (not verified) and references only heuristically. The rule is not triggered. Baker's output will be used as a comparison test (same tables, same Parquet files, same column names).
+
 
