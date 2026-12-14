@@ -1,4 +1,4 @@
-# Prior art and spec notes (Phase 0)
+﻿# Prior art and spec notes (Phase 0)
 
 Written 2026-12-13. Facts below come from the sources cited or from the library installed in a scratch venv on this date. Items marked **UNVERIFIED** were not checked and must be confirmed in Phase 1 before code relies on them.
 
@@ -26,9 +26,7 @@ Written 2026-12-13. Facts below come from the sources cited or from the library 
 ## Existing tool: Croissant Baker
 - <https://lcp.mit.edu/croissant-baker/>, paper <https://arxiv.org/abs/2605.15079>, PyPI `croissant-baker` 0.9.0 (MIT). Local-first CLI generating Croissant 1.1 from a dataset folder; handles Parquet (incl. partitioned), CSV, etc.; depends on `mlcroissant>=1.1.0,<1.2.0`; has a `validate` command.
 - Overlap: generic Parquet files to FileObject/RecordSet with typed fields.
-- Differences for this project (to be confirmed by running it on the corpus in Phase 1): it infers from file contents, so it will not read `schema.yaml` (primary/foreign keys), `checksums.json` (sha256 verification), or `case.yaml` (a cases RecordSet), nor enforce corpus `format_version`. Not yet run on the corpus; **UNVERIFIED** whether it can be configured to do any of this.
-- Verdict: does not already do everything. Phase 1 should still run it on one domain and compare, then decide whether to build on it or stay independent.
-
+- Differences for this project: confirmed by running it on the retail domain, see the addendum below (no schema.yaml keys, no checksums.json verification, no cases RecordSet, no format_version check).`n- Verdict: does not already do everything; we stay independent and use its output as a comparison test.`n
 ## Not covered by Croissant (to carry into `croissant-gaps.md`)
 Iceberg schema/partition/snapshot metadata; per-case SQL dialect semantics; expected-outcome (xfail) semantics. Needs confirmation against the spec.
 
@@ -65,3 +63,4 @@ Command: `python -m croissant_baker -i <retail> -o retail.json ... --detect-refe
 | License/creator/url/date | via CLI flags only | fixed defaults |
 
 Stop rule check: Baker covers none of keys, `format_version`, the cases table; checksums only as computed (not verified) and references only heuristically. The rule is not triggered. Baker's output will be used as a comparison test (same tables, same Parquet files, same column names).
+
