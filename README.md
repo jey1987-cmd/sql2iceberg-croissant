@@ -47,6 +47,13 @@ Use a checkout with `core.autocrlf=false` (see below).
 - `mlcroissant` validation: all 5 files, no errors and no warnings; the command-line entry point (`mlcroissant.scripts.validate`) exits 0 on all 5.
 - Load and compare: 37 table RecordSets (41,905 rows) and 64 case records match the Parquet files and `case.yaml`. For `retail.order_items`, `retail.returns` and `logistics.shipment_events` mlcroissant 1.1.1 cannot execute the joins implied by `references` (a defect in its `join.py`), so those were loaded and compared with the same metadata minus `references`; the exported files still carry the references.
 
+## Known limitations of this phase
+
+- **Three RecordSets cannot be joined by mlcroissant 1.1.1:** `retail.order_items`, `retail.returns` and `logistics.shipment_events`. Loading them with their `references` fails inside mlcroissant (`join.py`: `'generator' object has no attribute 'columns'`). Their values were compared with the references removed; the exported files still carry the references, and another reader may handle them.
+- **Parquet hashes belong to the committed files.** `sha256` is the hash of the Parquet bytes of the corpus as committed (sql2iceberg 0.2.6). Regenerating the corpus can change the bytes while `checksums.json` (row-content hash) stays the same, so re-export after any regeneration.
+- **Tested on Windows only** (Windows 11, Python 3.12, mlcroissant 1.1.1, pyarrow 26.0.1). No Linux or macOS run yet. Path handling uses forward slashes by design, but that is not verified on other systems.
+- **The `cases` RecordSet** has these fields: `id`, `domain`, `source_dialect` (snowflake, postgres or oracle), `complexity`, `constructs`, `order_sensitive`, `float_tolerance`, `shared_parser`, `expected_outcome` (pass or xfail), `xfail_reason` (null for passing cases), and the three file references. All 64 cases are present: 42 Snowflake, 11 PostgreSQL, 11 Oracle; 13 are strict xfail, each with its reason (the 22 PostgreSQL/Oracle cases of 0.2.6 hold 12 of them, plus one Snowflake case).
+
 ## What is not covered
 
 Listed with the questions for the Croissant working group in [`docs/croissant-gaps.md`](docs/croissant-gaps.md): exact decimals are `Float64`; no time zone or precision for timestamps; no nullability; 4 declared foreign keys to non-unique columns are not expressed as references; test-case semantics are embedded as plain fields; `case.yaml` `notes` are not exported; Iceberg table metadata is not described.
