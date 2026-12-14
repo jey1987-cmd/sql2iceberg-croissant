@@ -5,3 +5,7 @@ __pycache__/
 dist/
 .env
 
+*.pyc
+.pytest_cache/
+.ruff_cache/
+out/

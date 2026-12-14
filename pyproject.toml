@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "corpus-croissant"
+version = "0.1.0"
+description = "Export the sql2iceberg synthetic SQL corpus as Croissant 1.1 metadata (extends sql2iceberg; does not modify it)"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+authors = [{ name = "Jeyaraman Ramalingam" }]
+dependencies = [
+  "mlcroissant==1.1.1",  # tested version; spec 1.1
+  "pyyaml>=6",
+  "pyarrow>=15",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "duckdb>=1.0", "ruff"]
+compare = ["croissant-baker==0.9.0"]  # only for the comparison test against Croissant Baker
+
+[project.scripts]
+corpus-croissant = "corpus_croissant.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]`npythonpath = ["src"]
+markers = ["baker: comparison against Croissant Baker (needs the 'compare' extra)"]
+
+[tool.ruff]
+line-length = 110
+

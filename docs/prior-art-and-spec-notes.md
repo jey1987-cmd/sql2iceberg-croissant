@@ -1,4 +1,4 @@
-﻿# Prior art and spec notes (Phase 0)
+# Prior art and spec notes (Phase 0)
 
 Written 2026-12-13. Facts below come from the sources cited or from the library installed in a scratch venv on this date. Items marked **UNVERIFIED** were not checked and must be confirmed in Phase 1 before code relies on them.
 
