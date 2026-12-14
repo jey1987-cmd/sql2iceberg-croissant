@@ -44,7 +44,7 @@ Iceberg schema/partition/snapshot metadata; per-case SQL dialect semantics; expe
 
 ### mlcroissant 1.1.1 behaviour (tested, minimal 1.1 file, scratch tests)
 - `references: {"field": {"@id": "a/id"}}` validates (exit 0). This is the form Croissant Baker emits.
-- `references: {"@id": "a/id"}` (the spec's own example form) crashes validation with `AttributeError: '_MISSING_TYPE' object has no attribute 'uuid'` in `structure_graph/graph.py`. `references: {"@idfield": ...}` crashes with `RecursionError`. Caveat: my test used a minimal hand-written `@context`; not re-tested with the official context. Phase 1 must re-test with the context mlcroissant itself emits.
+- `references: {"@id": "a/id"}` (the spec's own example form) crashes validation with `AttributeError: '_MISSING_TYPE' object has no attribute 'uuid'` in `structure_graph/graph.py`. `references: {"@idfield": ...}` crashes with `RecursionError`. Re-tested in Phase 1 with the `@context` that mlcroissant itself writes: same result (`tests/test_export.py::test_reference_syntax_with_the_context_mlcroissant_writes`). See `croissant-gaps.md`.
 - Missing `datePublished` (spec: required): only a **warning** ("recommended, but does not exist"), exit 0. Missing `license`: warning. Missing `url` or `creator`: no message at all, exit 0. Missing `citeAs`: warning. So the validator is laxer than the spec.
 - mlcroissant's `validate` writes its log (incl. "Done.") to stderr; success is exit code 0.
 
