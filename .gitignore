@@ -1,0 +1,7 @@
+﻿CLAUDE.md
+.venv/
+__pycache__/
+*.egg-info/
+dist/
+.env
+
