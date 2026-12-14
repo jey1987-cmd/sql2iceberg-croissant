@@ -31,3 +31,37 @@ Written 2026-12-13. Facts below come from the sources cited or from the library 
 
 ## Not covered by Croissant (to carry into `croissant-gaps.md`)
 Iceberg schema/partition/snapshot metadata; per-case SQL dialect semantics; expected-outcome (xfail) semantics. Needs confirmation against the spec.
+
+## Addendum 2026-12-14: spec read, version cross-check, Baker comparison
+
+### Spec version, second source
+- Spec text read from <https://docs.mlcommons.org/croissant/docs/croissant-spec-1.1.html> (dataset-level, FileObject, FileSet, RecordSet, Field, Joins, Checksums sections).
+- Second source: GitHub `mlcommons/croissant` (README links the 1.1 spec; `docs/` contains `croissant-spec-1.1.md` and no 1.2 spec; newest tags `v1.1.1`, `v1.1.0`) and PyPI (`mlcroissant` 1.1.1 is latest, released 2026-10-05; 1.1.0 on 2026-04-16). Pinned: `mlcroissant==1.1.1`, `kagglehub==1.0.3`.
+
+### Spec facts the exporter relies on (spec 1.1)
+- Required dataset properties: `@context`, `@type`, `conformsTo`, `description`, `license`, `name`, `url`, `creator`, `datePublished`, plus `distribution` (FileObject/FileSet). `citeAs`, `version`, `sdVersion` etc. are optional/recommended.
+- FileObject: `contentUrl`, `contentSize`, `encodingFormat`, `sha256` (the spec examples use short placeholder hashes; we use full 64-char SHA-256 hex digests).
+- RecordSet `key` may list several fields (composite keys). A foreign key is a Field `references` naming a Field of another RecordSet.
+- The spec examples are inconsistent: one uses `"references": {"@idfield": ...}`, others `{"@id": ...}`.
+
+### mlcroissant 1.1.1 behaviour (tested, minimal 1.1 file, scratch tests)
+- `references: {"field": {"@id": "a/id"}}` validates (exit 0). This is the form Croissant Baker emits.
+- `references: {"@id": "a/id"}` (the spec's own example form) crashes validation with `AttributeError: '_MISSING_TYPE' object has no attribute 'uuid'` in `structure_graph/graph.py`. `references: {"@idfield": ...}` crashes with `RecursionError`. Caveat: my test used a minimal hand-written `@context`; not re-tested with the official context. Phase 1 must re-test with the context mlcroissant itself emits.
+- Missing `datePublished` (spec: required): only a **warning** ("recommended, but does not exist"), exit 0. Missing `license`: warning. Missing `url` or `creator`: no message at all, exit 0. Missing `citeAs`: warning. So the validator is laxer than the spec.
+- mlcroissant's `validate` writes its log (incl. "Done.") to stderr; success is exit code 0.
+
+### Croissant Baker 0.9.0 run on the retail domain (copy in scratch, not in the repo)
+Command: `python -m croissant_baker -i <retail> -o retail.json ... --detect-references` (the `croissant-baker.exe` launcher is blocked by an Application Control policy here, and `--help` crashes with typer 0.29.3, so options were read from its source; its console spinner also fails on a cp1252 console after finishing, but the file is written).
+| Aspect | Baker output | Ours must add |
+|---|---|---|
+| Result | 84 files scanned, 29 described (10 parquet, 18 `expected.csv`, `checksums.json`), 55 not described (SQL and `case.yaml`: no handler). Validates with mlcroissant (exit 0). | |
+| sha256 | present for all 29, computed from file bytes | verify against `checksums.json` and fail on mismatch; add hashes for SQL files |
+| contentUrl | `data\\customers.parquet` (Windows backslashes, not portable) | forward-slash relative paths |
+| Primary/composite keys | none (0 of 29 RecordSets have `key`) | from `schema.yaml` |
+| Foreign keys | 9 inferred by name matching, 3 of which match the 6 declared in `schema.yaml`; it misses `customers.referred_by` and `orders.promo_id`, adds 6 undeclared ones (e.g. `orders.customer_id -> customers.customer_id`, although `customer_id` is not unique in the landing table `customers`) and 2 on `expected.csv` RecordSets | exactly the declared ones |
+| Column types | from Parquet footer (`cr:Int64`, `sc:Text`, `sc:Date`...) | from `schema.yaml` (incl. decimal, timestamp) |
+| `format_version` | not checked (no handler for `schema.yaml` or `case.yaml`) | check |
+| Cases table | none; each `expected.csv` becomes its own RecordSet | one `cases` RecordSet from `case.yaml` |
+| License/creator/url/date | via CLI flags only | fixed defaults |
+
+Stop rule check: Baker covers none of keys, `format_version`, the cases table; checksums only as computed (not verified) and references only heuristically. The rule is not triggered. Baker's output will be used as a comparison test (same tables, same Parquet files, same column names).
