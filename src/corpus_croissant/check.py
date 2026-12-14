@@ -38,7 +38,7 @@ def validate_file(path: Path, mapping: dict[str, Path] | None = None) -> tuple[m
     res = FileResult(path)
     try:
         ds = mlc.Dataset(jsonld=str(path), mapping=mapping)
-    except Exception as exc:  # mlcroissant raises ValidationError with the issue list in the message
+    except Exception as exc:  # noqa: BLE001  mlcroissant raises ValidationError with the issue list in the message
         res.errors.append(f"{type(exc).__name__}: {exc}")
         return None, res
     res.errors += [str(e) for e in ds.metadata.issues.errors]
@@ -58,7 +58,7 @@ def _norm(value, schema_type: str):
     if t.startswith("decimal"):
         return float(value) if not isinstance(value, float) else value
     if hasattr(value, "to_pydatetime"):  # pandas Timestamp / NaT
-        if value != value:  # NaT
+        if str(value) == "NaT":
             return None
         value = value.to_pydatetime()
     if t == "date" and isinstance(value, dt.datetime):

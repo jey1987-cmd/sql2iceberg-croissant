@@ -13,13 +13,13 @@ This module never writes to the corpus.
 from __future__ import annotations
 
 import hashlib
+import json
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
 import pyarrow.parquet as pq
 import yaml
-import json
 
 SUPPORTED_FORMAT_VERSIONS = frozenset({1})
 CASE_FILES = ("source.sql", "oracle.sql", "expected.csv")

@@ -27,7 +27,8 @@ corpus-croissant = "corpus_croissant.cli:main"
 where = ["src"]
 
 [tool.pytest.ini_options]
-testpaths = ["tests"]`npythonpath = ["src"]
+testpaths = ["tests"]
+pythonpath = ["src"]
 markers = ["baker: comparison against Croissant Baker (needs the 'compare' extra)"]
 
 [tool.ruff]
